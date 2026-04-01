@@ -1,0 +1,59 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: teamcenter-mcp-server
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+# Azure AD Configuration
+azure:
+  ad:
+    tenant-id: ${AZURE_TENANT_ID:your-tenant-id}
+    client-id: ${AZURE_CLIENT_ID:your-client-id}
+    jwks-url: https://login.microsoftonline.com/${azure.ad.tenant-id}/discovery/v2.0/keys
+    issuer: https://login.microsoftonline.com/${azure.ad.tenant-id}/v2.0
+    clock-skew-seconds: 60
+
+# Teamcenter Configuration
+teamcenter:
+  server:
+    url: ${TC_SERVER_URL:https://teamcenter.company.com}
+    protocol: https
+    host: ${TC_SERVER_HOST:teamcenter.company.com}
+    port: ${TC_SERVER_PORT:443}
+  session:
+    timeout-minutes: 30
+    max-sessions: 100
+    cleanup-interval-minutes: 5
+  sso:
+    app-id: ${TC_SSO_APP_ID:MCP_Server}
+
+# MCP Configuration
+mcp:
+  sse:
+    timeout-seconds: 300
+    heartbeat-interval-seconds: 30
+
+# Logging
+logging:
+  level:
+    com.company.tc.mcp: INFO
+    com.company.tc.mcp.auth: DEBUG
+    com.company.tc.mcp.tc: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - [%X{userId:-anonymous}] %msg%n"
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
